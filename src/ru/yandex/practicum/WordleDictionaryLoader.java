@@ -1,9 +1,34 @@
 package ru.yandex.practicum;
 
-/*
-этот класс содержит в себе всю рутину по работе с файлами словарей и с кодировками
-    ему нужны методы по загрузке списка слов из файла по имени файла
-    на выходе должен быть класс WordleDictionary
- */
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
 public class WordleDictionaryLoader {
+
+    private PrintWriter log;
+
+    public WordleDictionaryLoader(PrintWriter log) {
+        this.log = log;
+    }
+
+    public WordleDictionary loadWordleDictionary(String file) throws IOException {
+        List<String> words = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            log.println("Loading dictionary from file: " + file);
+            while (br.ready()) {
+                String line = br.readLine().trim().toLowerCase();
+                if (line.length() == 5) {
+                    if (line.contains("ё")) {
+                        line = line.replace("ё", "е");
+                    }
+                    words.add(line);
+                }
+            }
+            log.println("Words with incorrect length have been removed. Replaced 'ё' with 'e'");
+            return new WordleDictionary(words, log);
+        }
+    }
 }
