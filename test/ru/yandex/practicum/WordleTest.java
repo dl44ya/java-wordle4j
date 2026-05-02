@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,7 +39,7 @@ class WordleTest {
     void shouldReturnCorrectHint() {
         String answer = "туман";
         String userWord = "балон";
-        WordleGame game = new WordleGame(answer, 6, dictionary, testLog);
+        WordleGame game = new WordleGame(answer, 6, dictionary, testLog, new HashMap<>(), 0, false);
         assertEquals("-^--+", game.makeHint(userWord));
     }
 
@@ -48,10 +47,9 @@ class WordleTest {
     void shouldReturnCorrectHintWord() {
         String answer = "кутеж";
         String userWord = "молот";
-        WordleGame game = new WordleGame(answer, 6, dictionary, testLog);
-        Map<String, String> wordsAndHints = new HashMap<>();
-        wordsAndHints.put(userWord, game.makeHint(userWord));
-        String hintWord = game.makeHintWord(wordsAndHints);
+        WordleGame game = new WordleGame(answer, 6, dictionary, testLog, new HashMap<>(), 0, false);
+        game.makeHint(userWord);
+        String hintWord = game.makeHintWord();
         assertEquals("кутеж", hintWord);
     }
 
@@ -59,31 +57,45 @@ class WordleTest {
     void shouldReturnRandomWordIfNoHints() {
         List<String> words = dictionary.getWords();
         String answer = "кутеж";
-        WordleGame game = new WordleGame(answer, 6, dictionary, testLog);
-        Map<String, String> wordsAndHints = new HashMap<>();
-        String hintWord = game.makeHintWord(wordsAndHints);
+        WordleGame game = new WordleGame(answer, 6, dictionary, testLog, new HashMap<>(), 0, false);
+        String hintWord = game.makeHintWord();
         assertTrue(words.contains(hintWord));
     }
 
     @Test
-    void shouldThrowExceptionForIncorrectLengthWord() throws WordNotFoundInDictionary, WordHasIncorrectLength {
+    void shouldThrowExceptionForIncorrectLengthWord() throws WordNotFoundInDictionaryException, WordHasIncorrectLengthException {
         try {
             String userWord = "солома";
-            WordleGame game = new WordleGame("туман", 6, dictionary, testLog);
+            WordleGame game = new WordleGame("топот", 6, dictionary, testLog,
+                    new HashMap<>(), 0, false);
             game.isUserWordCorrect(userWord);
-        } catch (WordHasIncorrectLength e) {
+        } catch (WordHasIncorrectLengthException e) {
             assertEquals("Word has incorrect length", e.getMessage());
         }
     }
 
     @Test
-    void shouldThrowExceptionForWordNotFromDictionary() throws WordNotFoundInDictionary, WordHasIncorrectLength {
+    void shouldThrowExceptionForWordNotFromDictionary() throws WordNotFoundInDictionaryException, WordHasIncorrectLengthException {
         try {
             String userWord = "солмм";
-            WordleGame game = new WordleGame("туман", 6, dictionary, testLog);
+            WordleGame game = new WordleGame("топот", 6, dictionary, testLog,
+                    new HashMap<>(), 0, false);
             game.isUserWordCorrect(userWord);
-        } catch (WordNotFoundInDictionary e) {
+        } catch (WordNotFoundInDictionaryException e) {
             assertEquals("Not found in dictionary", e.getMessage());
         }
+    }
+
+    @Test
+    void shouldReturnUniqueHintWords() {
+        WordleGame game = new WordleGame("топот", 6, dictionary, testLog,
+                new HashMap<>(), 0, false);
+
+        String lastHintWord = game.makeHintWord();
+        for (int i = 0; i < dictionary.getWords().size(); i++) {
+            String currentHintWord = game.makeHintWord();
+            assertNotEquals(lastHintWord, currentHintWord);
+        }
+        assertEquals("No hints left", game.makeHintWord());
     }
 }

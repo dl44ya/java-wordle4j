@@ -15,40 +15,35 @@ public class Wordle {
             WordleDictionary dictionary = loader.loadWordleDictionary("words_ru.txt");
             log.println("Wordle dictionary created");
             String answer = dictionary.getRandomWord();
-            WordleGame game = new WordleGame(answer, 6, dictionary, log);
+            WordleGame game = new WordleGame(answer, 6, dictionary, log, new HashMap<>(), 0, false);
             log.printf("Wordle game created. Answer: %s. Steps: %s%n", answer, game.getSteps());
 
-            Map<String, String> wordsAndHints = new HashMap<>();
-            int currentAttempt = 0;
-            boolean isWon = false;
-
-            while (currentAttempt < game.getSteps() && !isWon) {
-                System.out.printf("Enter word. Attempts left: %d%n", game.getSteps() - currentAttempt);
-                String userWord = scanner.nextLine().trim().toLowerCase();
-                log.printf("User input: %s. Attempt: %s%n", userWord, (currentAttempt + 1));
+            while (game.getCurrentAttempt() < game.getSteps() && !game.isWon()) {
+                System.out.printf("Enter word. Attempts left: %d%n", game.getSteps() - game.getCurrentAttempt());
+                String userWord = loader.normalize(scanner.nextLine());
+                log.printf("User input: %s. Attempt: %s%n", userWord, (game.getCurrentAttempt() + 1));
 
                 try {
                     if (userWord.isBlank()) {
-                        String hintWord = game.makeHintWord(wordsAndHints);
+                        String hintWord = game.makeHintWord();
                         System.out.println("Hint: " + hintWord);
                     } else if (game.isUserWordCorrect(userWord)) {
-                        currentAttempt++;
+                        game.setCurrentAttempt(game.getCurrentAttempt() + 1);
                         if (userWord.equals(game.getAnswer())) {
-                            isWon = true;
+                            game.setWon(true);
                             System.out.println("You win");
                             break;
                         } else {
                             String hint = game.makeHint(userWord);
-                            wordsAndHints.put(userWord, hint);
                             System.out.println(hint);
                         }
                     }
-                } catch (WordHasIncorrectLength | WordNotFoundInDictionary e) {
+                } catch (WordHasIncorrectLengthException | WordNotFoundInDictionaryException e) {
                     System.out.println(e.getMessage());
                     log.println(e.getMessage());
                 }
             }
-            if (!isWon) {
+            if (!game.isWon()) {
                 System.out.println("You lost. Answer: " + answer);
                 log.println("Game over");
             }

@@ -19,16 +19,21 @@ public class WordleDictionaryLoader {
                 new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
             log.println("Loading dictionary from file: " + file);
             while (br.ready()) {
-                String line = br.readLine().trim().toLowerCase();
+                String line = normalize(br.readLine());
                 if (line.length() == 5) {
-                    if (line.contains("ё")) {
-                        line = line.replace("ё", "е");
-                    }
                     words.add(line);
                 }
             }
             log.println("Words with incorrect length have been removed. Replaced 'ё' with 'e'");
             return new WordleDictionary(words, log);
         }
+    }
+
+    public String normalize(String word) {
+        String result = word.trim().toLowerCase();
+        if (result.contains("ё")) {
+            result = result.replace("ё", "е");
+        }
+        return result;
     }
 }

@@ -6,8 +6,8 @@ import java.util.Random;
 
 public class WordleDictionary {
 
-    private List<String> words;
-    private PrintWriter log;
+    private final List<String> words;
+    private final PrintWriter log;
 
     public WordleDictionary(List<String> words, PrintWriter log) {
         this.words = words;
