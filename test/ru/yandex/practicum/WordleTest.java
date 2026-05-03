@@ -5,8 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -91,11 +90,13 @@ class WordleTest {
         WordleGame game = new WordleGame("топот", 6, dictionary, testLog,
                 new HashMap<>(), 0, false);
 
-        String lastHintWord = game.makeHintWord();
+        List<String> wordsList = new ArrayList<>();
         for (int i = 0; i < dictionary.getWords().size(); i++) {
-            String currentHintWord = game.makeHintWord();
-            assertNotEquals(lastHintWord, currentHintWord);
+            String hintWord = game.makeHintWord();
+            wordsList.add(hintWord);
         }
+        Set<String> wordsSet = new HashSet<>(wordsList);
+        assertEquals(wordsList.size(), wordsSet.size());
         assertEquals("No hints left", game.makeHintWord());
     }
 }
